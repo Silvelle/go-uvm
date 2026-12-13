@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"uvm19/src/assembler"
 )
@@ -12,8 +14,8 @@ import (
 // main reads the command-line options and reports assembly errors.
 func main() {
 	input := flag.String("in", "", "source program path")
-	output := flag.String("out", "", "binary output path (reserved until stage 2)")
-	testMode := flag.Bool("test", false, "print instruction fields")
+	output := flag.String("out", "", "binary output path")
+	testMode := flag.Bool("test", false, "print instruction bytes")
 	flag.Parse()
 
 	if err := run(*input, *output, *testMode); err != nil {
@@ -22,7 +24,7 @@ func main() {
 	}
 }
 
-// run parses the source file and prints its fields in test mode.
+// run parses the source file, writes machine code, and reports its size.
 func run(input, output string, testMode bool) error {
 	if input == "" || output == "" {
 		return errors.New("specify both -in and -out; see -h for help")
@@ -35,10 +37,25 @@ func run(input, output string, testMode bool) error {
 	if err != nil {
 		return err
 	}
-	if testMode {
-		for _, instruction := range program {
-			fmt.Println(instruction)
-		}
+	code := assembler.Encode(program)
+	binaryCode := bytes.Join(code, nil)
+	if err := os.WriteFile(output, binaryCode, 0o644); err != nil {
+		return err
 	}
+	if testMode {
+		printBytes(code)
+	}
+	fmt.Printf("Binary size: %d bytes\n", len(binaryCode))
 	return nil
+}
+
+// printBytes displays each encoded instruction on its own line.
+func printBytes(code [][]byte) {
+	for _, instruction := range code {
+		var parts []string
+		for _, value := range instruction {
+			parts = append(parts, fmt.Sprintf("0x%02X", value))
+		}
+		fmt.Println(strings.Join(parts, ", "))
+	}
 }

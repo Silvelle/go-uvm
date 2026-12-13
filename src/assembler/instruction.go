@@ -1,8 +1,6 @@
 // Package assembler translates the variant 19 assembly language.
 package assembler
 
-import "fmt"
-
 const (
 	pushConstant  = 192
 	readMemory    = 254
@@ -18,14 +16,4 @@ const (
 type Instruction struct {
 	A byte
 	B uint32
-}
-
-// String formats the fields shown in the specification's examples.
-func (instruction Instruction) String() string {
-	switch instruction.A {
-	case pushConstant, writeMemory:
-		return fmt.Sprintf("A=%d, B=%d", instruction.A, instruction.B)
-	default:
-		return fmt.Sprintf("A=%d", instruction.A)
-	}
 }
