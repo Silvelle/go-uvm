@@ -1,0 +1,14 @@
+/build/
+*.bin
+*.exe
+*.zip
+*.tar
+*.tar.gz
+*.rar
+*.7z
+.idea/
+.vscode/
+*.swp
+__pycache__/
+*.pyc
+.DS_Store
